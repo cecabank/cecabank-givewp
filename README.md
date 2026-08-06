@@ -9,6 +9,11 @@ Para tener más información de como instalar el plugin de Cecabank en GiveWP pu
 
 El plugin de Cecabank para GiveWP permite realizar cobros a tus clientes utilizando el TPV de Cecabank.
 
+# Compatibilidad
+
+- **GiveWP 3.0 o superior:** la pasarela se registra en el framework de pasarelas de GiveWP y funciona tanto con los formularios clásicos (shortcode) como con los formularios de bloques del Visual Form Builder, incluyendo donaciones recurrentes (con el add-on Recurring Donations) y devoluciones desde el panel de donaciones.
+- **Versiones anteriores de GiveWP:** se mantiene la integración clásica original (formularios shortcode).
+
 # Instalación automática
 
 La instalación automática es la manera más sencilla de utilizar el plugin en WordPress. Para realizar la instalación

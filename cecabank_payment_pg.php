@@ -45,10 +45,14 @@ $fields = $payload['fields'];
 		<?php echo esc_html__( 'Redirigiendo a Cecabank ...', 'givewp_cecabank' ); ?>
 	</p>
 
-	<form id="cecabank-form" action="<?php echo esc_url( $action_url ); ?>" method="post">
+	<?php // target="_top": si la página se carga dentro del iframe de un formulario embebido, la navegación al TPV se hace en la ventana principal. ?>
+	<form id="cecabank-form" action="<?php echo esc_url( $action_url ); ?>" method="post" target="_top">
 		<?php foreach ( $fields as $field_name => $field_value ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $field_name ); ?>" value="<?php echo esc_attr( $field_value ); ?>" />
 		<?php endforeach; ?>
+		<noscript>
+			<button type="submit"><?php echo esc_html__( 'Continuar al pago', 'givewp_cecabank' ); ?></button>
+		</noscript>
 	</form>
 	<script type="text/javascript">
 		window.onload = function () {

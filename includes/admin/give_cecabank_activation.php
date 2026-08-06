@@ -68,7 +68,12 @@ function give_cecabank_opt_refund( $donation_id ) {
 	<?php
 }
 
-add_action( 'give_view_donation_details_totals_after', 'give_cecabank_opt_refund', 11, 1 );
+// Con el framework nuevo (GiveWP >= 3.0) el propio GiveWP muestra el checkbox
+// de devolución y llama a refundDonation() en la clase de la pasarela, así que
+// estos hooks legacy solo se registran en versiones antiguas.
+if ( ! GiveWP_Gateway_Cecabank::supports_gateway_framework() ) {
+	add_action( 'give_view_donation_details_totals_after', 'give_cecabank_opt_refund', 11, 1 );
+}
 
 /**
 * Process refund in Cecabank.
@@ -113,7 +118,6 @@ function give_cecabank_process_refund( $donation_id, $new_status, $old_status ) 
    // Get Form ID.
    $form_id = give_get_payment_form_id( $donation_id );
    $payment = get_post($donation_id);
-   die($donation_id);
 
    $gateway = Give_Cecabank_Gateway::get_instance();
    if ($gateway->refund($payment->ID, $reference, $form_id, floatval(Give()->payment_meta->get_meta( $donation_id, '_give_payment_total', true)))) {
@@ -132,4 +136,6 @@ function give_cecabank_process_refund( $donation_id, $new_status, $old_status ) 
 
 }
 
-add_action( 'give_update_payment_status', 'give_cecabank_process_refund', 400, 3 );
+if ( ! GiveWP_Gateway_Cecabank::supports_gateway_framework() ) {
+	add_action( 'give_update_payment_status', 'give_cecabank_process_refund', 400, 3 );
+}

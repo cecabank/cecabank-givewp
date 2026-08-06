@@ -1,11 +1,11 @@
 === Cecabank GiveWP Plugin ===
 Contributors: cecabank
 Tags: cecabank, tpv, payments, gateway
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-El plugin de Cecabank para GiveWP permite realizar cobros a tus clientes utilizando el TPV de Cecabank.
+El plugin de Cecabank para GiveWP permite realizar cobros a tus clientes utilizando el TPV de Cecabank. Compatible con los formularios clásicos (shortcode) y con los formularios de bloques del Visual Form Builder (GiveWP 3.0+).
 
 == Más información ==
 Para tener más información de como instalar el plugin de Cecabank en GiveWP puede ver el manual de este plugin en la sección Ayuda y Recursos de la consola de Cecabank.
@@ -41,3 +41,13 @@ Para utilizar el plugin usted necesita tener acceso a un TPV de Cecabank para po
 1. Plugin en el panel de WordPress. Debe dar click en Instalar ahora.
 2. Página de configuración del plugin. Aquí puede manejar sus credenciales y opciones de visualización.
 3. Vista del plugin en la pantalla de pago.
+
+== Changelog ==
+
+= 0.2.0 =
+* Compatibilidad con los formularios de bloques de GiveWP 3.0+ (Visual Form Builder), incluyendo donaciones recurrentes, manteniendo el soporte de los formularios clásicos y de versiones antiguas de GiveWP.
+* Las devoluciones desde el panel de donaciones se integran con el flujo nativo de GiveWP 3.0+ y se corrige un error que impedía completarlas en el flujo clásico.
+* Corrección de un error fatal al editar formularios en PHP 8 (constante inexistente en el metabox).
+
+= 0.1.1 =
+* La firma de las notificaciones entrantes usa siempre SHA2.

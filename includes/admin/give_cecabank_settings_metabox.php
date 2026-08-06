@@ -123,7 +123,7 @@ class Give_Cecabank_Settings_Metabox
     public function enqueue_js($hook)
     {
         if ('post.php' === $hook || $hook === 'post-new.php') {
-            wp_enqueue_script('give_cecabank_each_form', GIVE_MPAY_PLUGIN_URL . '/includes/js/meta-box.js');
+            wp_enqueue_script('give_cecabank_each_form', GIVE_CECABANK_PLUGIN_URL . '/includes/js/meta-box.js', array(), GIVE_CECABANK_VERSION, true);
         }
     }
 

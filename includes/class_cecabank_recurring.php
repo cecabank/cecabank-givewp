@@ -48,262 +48,15 @@ class Cecabank_Recurring extends Give_Recurring_Gateway {
 	}
 
     function get_client_config($form_id) {
-        $lang = '1';
-        $locale = get_locale();
-        if ($locale) {
-            $locale = substr($locale, 0, 2);
-        }
-        switch ($locale) {
-            case 'en':
-                $lang = '6';
-                break;
-            case 'fr':
-                $lang = '7';
-                break;
-            case 'de':
-                $lang = '8';
-                break;
-            case 'pt':
-                $lang = '9';
-                break;
-            case 'it':
-                $lang = '10';
-                break;
-            case 'ru':
-                $lang = '14';
-                break;
-            case 'no':
-                $lang = '15';
-                break;
-            case 'ca':
-                $lang = '2';
-                break;
-            case 'eu':
-                $lang = '3';
-                break;
-            case 'gl':
-                $lang = '4';
-                break;
-            default:
-                $lang = '1';
-                break;
-        }
-
-        if ($form_id) {
-            $secret_key = give_get_meta($form_id, 'cecabank_secret_key', true);
-            $cifrado = strlen( (string) $secret_key ) === 8 ? 'SHA2' : 'HMAC';
-            return array(
-                'Environment' => give_get_meta($form_id, 'cecabank_environment', true),
-                'MerchantID' => give_get_meta($form_id, 'cecabank_merchant', true),
-                'AcquirerBIN' => give_get_meta($form_id, 'cecabank_acquirer', true),
-                'TerminalID' => give_get_meta($form_id, 'cecabank_terminal', true),
-                'ClaveCifrado' => $secret_key,
-                'Exponente' => '2',
-                'Cifrado' => $cifrado,
-                'Idioma' => $lang,
-                'Pago_soportado' => 'SSL',
-                'versionMod' => 'G-0.1.1'
-            );
-        } else {
-            $secret_key = give_get_option('cecabank_secret_key');
-            $cifrado = strlen( (string) $secret_key ) === 8 ? 'SHA2' : 'HMAC';
-            return array(
-                'Environment' => give_get_option('cecabank_environment'),
-                'MerchantID' => give_get_option('cecabank_merchant'),
-                'AcquirerBIN' => give_get_option('cecabank_acquirer'),
-                'TerminalID' => give_get_option('cecabank_terminal'),
-                'ClaveCifrado' => $secret_key,
-                'Exponente' => '2',
-                'Cifrado' => $cifrado,
-                'Idioma' => $lang,
-                'Pago_soportado' => 'SSL',
-                'versionMod' => 'G-0.1.1'
-            );
-        }
+        return Give_Cecabank_Shared::get_client_config($form_id);
     }
 
     public function process_regular_payment( $cecabank_client, $purchase_data, $payment_id, $currency, $data ) {
 
-        $user_age = 'JUST_CHANGED';
-        $user_info_age = 'JUST_CHANGED';
-        $registered = '';
-        $txn_activity_today = '0';
-        $txn_activity_year = '0';
-        $txn_purchase_6 = '0';
-        $ship_name_indicator = 'IDENTICAL';
-
-        $name = $purchase_data->first_name.' '.$purchase_data->last_name;
-        $email = $purchase_data->email;
-        $ip = '';
-        $city = '';
-        $country = '';
-        $line1 = '';
-        $line2 = '';
-        $postal_code = '';
-        $state = '';
-        $phone = '';
-        $ship_city = $city;
-        $ship_country = $country;
-        $ship_line1 = $line1;
-        $ship_line2 = $line2;
-        $ship_postal_code = $postal_code;
-        $ship_state = $state;
-
-        $ship_indicator = 'DIGITAL_GOODS';
-        $delivery_time_frame = 'ELECTRONIC_DELIVERY';
-        $delivery_email = $email;
-        $reorder_items = 'FIRST_TIME_ORDERED';
-
-        // ACS
-        $acs = array();
-
-        // Cardholder
-        $cardholder = array();
-        $add_cardholder = false;
-
-        // Cardholder bill address
-        $bill_address = array();
-        $add_bill_address = false;
-        if ($city) {
-            $bill_address['CITY'] = $city;
-            $add_bill_address = true;
-        }                
-        if ($country) {
-            $bill_address['COUNTRY'] = $country;
-            $add_bill_address = true;
-        }
-        if ($line1) {
-            $bill_address['LINE1'] = $line1;
-            $add_bill_address = true;
-        }                
-        if ($line2) {
-            $bill_address['LINE2'] = $line2;
-            $add_bill_address = true;
-        }
-        if ($postal_code) {
-            $bill_address['POST_CODE'] = $postal_code;
-            $add_bill_address = true;
-        }                
-        if ($state) {
-            $bill_address['STATE'] = $state;
-            $add_bill_address = true;
-        }
-        if ($add_bill_address) {
-            $cardholder['BILL_ADDRESS'] = $bill_address;
-            $add_cardholder = true;
-        }
-
-        // Cardholder name
-        if ($name) {
-            $cardholder['NAME'] = $name;
-            $add_cardholder = true;
-        }
-
-        // Cardholder email
-        if ($email) {
-            $cardholder['EMAIL'] = $email;
-            $add_cardholder = true;
-        }
-
-        if ($add_cardholder) {
-            $acs['CARDHOLDER'] = $cardholder;
-        }
-
-        // Purchase
-        $purchase = array();
-        $add_purchase = true;
-
-        // Purchase ship address
-        $ship_address = array();
-        $add_ship_address = false;
-        if ($ship_city) {
-            $ship_address['CITY'] = $ship_city;
-            $add_ship_address = true;
-        }                
-        if ($ship_country) {
-            $ship_address['COUNTRY'] = $ship_country;
-            $add_ship_address = true;
-        }
-        if ($ship_line1) {
-            $ship_address['LINE1'] = $ship_line1;
-            $add_ship_address = true;
-        }                
-        if ($ship_line2) {
-            $ship_address['LINE2'] = $ship_line2;
-            $add_ship_address = true;
-        }
-        if ($ship_postal_code) {
-            $ship_address['POST_CODE'] = $ship_postal_code;
-            $add_ship_address = true;
-        }                
-        if ($ship_state) {
-            $ship_address['STATE'] = $ship_state;
-            $add_ship_address = true;
-        }
-        if ($add_ship_address) {
-            $purchase['SHIP_ADDRESS'] = $ship_address;
-            $add_purchase = true;
-        }
-
-        // Purchase mobile phone
-        if ($phone) {
-            $purchase['MOBILE_PHONE'] = array(
-                'SUBSCRIBER' => $phone
-            );
-            $add_purchase = true;
-        }
-
-        if ($add_purchase) {
-            $acs['PURCHASE'] = $purchase;
-        }
-
-        // Merchant risk
-        $merchant_risk = array(
-            'PRE_ORDER_PURCHASE_IND' => 'AVAILABLE'
-        );
-        if ($ship_indicator) {
-            $merchant_risk['SHIP_INDICATOR'] = $ship_indicator;
-        }
-        if ($delivery_time_frame) {
-            $merchant_risk['DELIVERY_TIMEFRAME'] = $delivery_time_frame;
-        }
-        if ($delivery_email) {
-            $merchant_risk['DELIVERY_EMAIL_ADDRESS'] = $delivery_email;
-        }
-        if ($reorder_items) {
-            $merchant_risk['REORDER_ITEMS_IND'] = $reorder_items;
-        }
-        $acs['MERCHANT_RISK_IND'] = $merchant_risk;
-
-        // Account info
-        $account_info = array(
-            'SUSPICIOUS_ACC_ACTIVITY' => 'NO_SUSPICIOUS'
-        );
-        if ($user_age) {
-            $account_info['CH_ACC_AGE_IND'] = $user_age;
-            $account_info['PAYMENT_ACC_IND'] = $user_age;
-        }
-        if ($user_info_age) {
-            $account_info['CH_ACC_CHANGE_IND'] = $user_info_age;
-        }
-        if ($registered) {
-            $account_info['CH_ACC_CHANGE'] = $registered;
-            $account_info['CH_ACC_DATE'] = $registered;
-            $account_info['PAYMENT_ACC_AGE'] = $registered;
-        }
-        if ($txn_activity_today) {
-            $account_info['TXN_ACTIVITY_DAY'] = $txn_activity_today;
-        }
-        if ($txn_activity_year) {
-            $account_info['TXN_ACTIVITY_YEAR'] = $txn_activity_year;
-        }
-        if ($txn_purchase_6) {
-            $account_info['NB_PURCHASE_ACCOUNT'] = $txn_purchase_6;
-        }
-        if ($ship_name_indicator) {
-            $account_info['SHIP_NAME_INDICATOR'] = $ship_name_indicator;
-        }
-        $acs['ACCOUNT_INFO'] = $account_info;
+        $acs = Give_Cecabank_Shared::build_acs_data(array(
+            'name'  => $purchase_data->first_name . ' ' . $purchase_data->last_name,
+            'email' => $purchase_data->email,
+        ));
 
         $return = add_query_arg(array(
             'payment-confirmation' => 'cecabank',
@@ -314,33 +67,17 @@ class Cecabank_Recurring extends Give_Recurring_Gateway {
         // Create transaction
         $cecabank_client->setFormHiddens(array(
             'Num_operacion' => $payment_id,
-            'Descripcion' => __('Pago del pedido ', 'wc-gateway-cecabank').$payment_id,
+            'Descripcion' => __('Pago del pedido ', 'givewp_cecabank').$payment_id,
             'Importe' => give_maybe_sanitize_amount( give_get_meta( $payment_id, '_give_payment_total', true ) ),
             'URL_OK' => $return,
             'URL_NOK' => $cancel,
             'TipoMoneda' => $cecabank_client->getCurrencyCode($currency),
-            'datos_acs_20' => base64_encode( str_replace( '[]', '{}', json_encode( $acs ) ) ),
+            'datos_acs_20' => Give_Cecabank_Shared::encode_acs_data($acs),
             'Tipo_operacion' => 'D',
             'Datos_operaciones' => $data
         ));
 
-        $token = wp_generate_password(64, false, false);
-        set_transient(
-            'give_cecabank_pg_' . $token,
-            array(
-                'action' => $cecabank_client->getPath(),
-                'fields' => $cecabank_client->hidden,
-            ),
-            10 * MINUTE_IN_SECONDS
-        );
-
-        $payment_url = add_query_arg(
-            array(
-                'cecabank-payment-pg' => '1',
-                'token'               => $token,
-            ),
-            site_url('/cecabank_payment_pg')
-        );
+        $payment_url = Give_Cecabank_Shared::build_redirect_url($cecabank_client);
 
         $payment_page = '<script type="text/javascript">
             window.onload = function(){

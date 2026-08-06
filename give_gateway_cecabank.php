@@ -2,10 +2,10 @@
 /**
  * Plugin Name: Cecabank GiveWP Plugin
  * Plugin URI: https://github.com/cecabank/cecabank-givewp
- * Description: Plugin de GiveWP para conectar con la pasarela de Cecabank.
+ * Description: Plugin de GiveWP para conectar con la pasarela de Cecabank. Compatible con los formularios clásicos y con los formularios de bloques (Visual Form Builder).
  * Author: Cecabank, S.A.
  * Author URI: https://www.cecabank.es/
- * Version: 0.1.1
+ * Version: 0.2.0
  * Text Domain: givewp_cecabank
  * Domain Path: /i18n/languages/
  *
@@ -29,6 +29,12 @@ if (!defined('GIVE_CECABANK_PLUGIN_FILE')) {
 if (!defined('GIVE_CECABANK_PLUGIN_DIR')) {
   define('GIVE_CECABANK_PLUGIN_DIR', dirname(GIVE_CECABANK_PLUGIN_FILE));
 }
+if (!defined('GIVE_CECABANK_PLUGIN_URL')) {
+  define('GIVE_CECABANK_PLUGIN_URL', untrailingslashit(plugins_url('', GIVE_CECABANK_PLUGIN_FILE)));
+}
+if (!defined('GIVE_CECABANK_VERSION')) {
+  define('GIVE_CECABANK_VERSION', '0.2.0');
+}
 
 /**
  * Cecabank GiveWP Payment Gateway
@@ -36,7 +42,7 @@ if (!defined('GIVE_CECABANK_PLUGIN_DIR')) {
  * Provides an Cecabank GiveWP Payment Gateway.
  *
  * @class 		GiveWP_Gateway_Cecabank
- * @version		0.1.1
+ * @version		0.2.0
  * @author 		Cecabank, S.A.
  */
 
@@ -87,34 +93,100 @@ if (!class_exists('GiveWP_Gateway_Cecabank')):
           add_filter('query_vars', array($this, 'query_vars'), 10, 1);
           add_action('parse_request', array($this, 'parse_request'), 10, 1);
           add_filter( 'give_recurring_available_gateways', [ $this, 'add_cecabank_recurring_support' ], 99 );
-    
+
+          // GiveWP >= 3.0: registro en el framework de pasarelas, que da
+          // soporte tanto a formularios clásicos (v2) como a los del Visual
+          // Form Builder (v3, bloques). GiveWP dispara estos hooks solo cuando
+          // el framework existe, y dentro se comprueba la versión.
+          add_action('givewp_register_payment_gateway', array($this, 'register_framework_gateway'));
+          add_filter('givewp_gateway_cecabank_subscription_module', array($this, 'register_framework_subscription_module'));
+        }
+
+        /**
+         * Registra la pasarela en el framework de GiveWP (>= 3.0).
+         *
+         * @param \Give\Framework\PaymentGateways\PaymentGatewayRegister $registrar
+         */
+        public function register_framework_gateway($registrar) {
+          if (!self::supports_gateway_framework() || self::get_environment_warning()) {
+            return;
+          }
+
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/class_cecabank_shared.php';
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/gateways/class_cecabank_framework_gateway.php';
+
+          $registrar->registerGateway(Give_Cecabank_Framework_Gateway::class);
+        }
+
+        /**
+         * Módulo de suscripciones para el framework (donaciones recurrentes en
+         * formularios v3 y v2 gestionados por el framework).
+         *
+         * @param string|null $module
+         *
+         * @return string|null
+         */
+        public function register_framework_subscription_module($module) {
+          if (!self::supports_gateway_framework()) {
+            return $module;
+          }
+
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/class_cecabank_shared.php';
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/gateways/class_cecabank_framework_gateway.php';
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/gateways/class_cecabank_subscription_module.php';
+
+          return Give_Cecabank_Subscription_Module::class;
+        }
+
+        /**
+         * Add recurring support for cecabank (legacy add-on map).
+         *
+         * Con el framework nuevo la recurrencia la aporta el SubscriptionModule,
+         * así que solo se añade la clase legacy cuando no hay framework.
+         */
+        public function add_cecabank_recurring_support( $gateways ) {
+            if ( self::supports_gateway_framework() ) {
+                return $gateways;
+            }
+
+            $gateways['cecabank'] = 'Cecabank_Recurring';
+
+            return $gateways;
         }
 
         /**
          * Init the plugin after plugins_loaded so environment variables are set.
          */
         public function init() {
-    
+
           // Don't hook anything else in the plugin if we're in an incompatible environment.
           if (self::get_environment_warning()) {
             return;
           }
-    
-          add_filter('give_payment_gateways', array($this, 'register_gateway'));
-          
+
+          // Con GiveWP >= 3.0 la pasarela se registra a través del framework
+          // (soporta formularios v2 y v3); el registro legacy solo se usa en
+          // versiones antiguas de GiveWP.
+          if (!self::supports_gateway_framework()) {
+            add_filter('give_payment_gateways', array($this, 'register_gateway'));
+          }
+
           $this->includes();
         }
 
         /**
-         * Add recurring support for cecabank.
+         * Whether the installed GiveWP version provides the payment gateway
+         * framework used by v3 (block-based) donation forms.
          *
+         * @return bool
          */
-        public function add_cecabank_recurring_support( $gateways ) {
-            $gateways['cecabank'] = 'Cecabank_Recurring';
-            
-            return $gateways;
+        public static function supports_gateway_framework() {
+          return defined('GIVE_VERSION')
+            && version_compare(GIVE_VERSION, '3.0.0', '>=')
+            && class_exists('Give\Framework\PaymentGateways\PaymentGateway')
+            && class_exists('Give\Framework\PaymentGateways\Commands\RedirectOffsite');
         }
-    
+
         public function query_vars($vars){
             $vars[] = 'cecabank-payment-pg';
             return $vars;
@@ -228,21 +300,23 @@ if (!class_exists('GiveWP_Gateway_Cecabank')):
          * Give Cecabank Includes.
          */
         private function includes() {
-    
+
           // Checks if Give is installed.
           if (!class_exists('Give')) {
             return false;
           }
-    
+
+          include_once GIVE_CECABANK_PLUGIN_DIR . '/includes/class_cecabank_shared.php';
+
           if (is_admin()) {
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_activation.php';
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_settings.php';
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_settings_metabox.php';
           }
           include GIVE_CECABANK_PLUGIN_DIR . '/includes/give_cecabank_gateway.php';
-    
+
           // Load the file only when recurring donations addo-on is enabled.
-          if ( defined( 'GIVE_RECURRING_VERSION' ) ) {
+          if ( defined( 'GIVE_RECURRING_VERSION' ) && ! self::supports_gateway_framework() ) {
               include GIVE_RECURRING_PLUGIN_DIR . '/includes/gateways/give-recurring-gateway.php';
               include GIVE_CECABANK_PLUGIN_DIR . '/includes/class_cecabank_recurring.php';
           }
