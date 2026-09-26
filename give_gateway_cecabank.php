@@ -310,6 +310,7 @@ if (!class_exists('GiveWP_Gateway_Cecabank')):
 
           if (is_admin()) {
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_activation.php';
+            include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_security_notice.php';
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_settings.php';
             include GIVE_CECABANK_PLUGIN_DIR . '/includes/admin/give_cecabank_settings_metabox.php';
           }

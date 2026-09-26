@@ -95,6 +95,10 @@ class Give_Cecabank_Settings
         }
 
         $give_cecabank_settings = array(
+            // Aviso de seguridad (clave antigua de 8 caracteres) al principio de
+            // la sección. Solo pinta algo mientras la clave configurada tenga 8
+            // caracteres y no guarda ningún valor.
+            Give_Cecabank_Security_Notice::get_settings_field(),
             array(
                 'name' => __('Configuración Cecabank', 'give_cecabank'),
                 'id' => 'give_title_gateway_cecabank',

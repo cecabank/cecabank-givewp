@@ -13,6 +13,28 @@ require_once GIVE_CECABANK_PLUGIN_DIR . '/lib/Cecabank/Client.php';
 class Give_Cecabank_Shared
 {
     /**
+     * Longitud de la clave secreta antigua de Cecabank (firma SHA2). Cualquier
+     * otra longitud se trata como clave HMAC (normalmente 32 caracteres).
+     *
+     * Es el único sitio donde vive esta regla: get_client_config() la usa para
+     * elegir el cifrado de la firma y Give_Cecabank_Security_Notice para avisar
+     * en el admin a los comercios que aún tienen la clave antigua.
+     */
+    const SHA2_SECRET_KEY_LENGTH = 8;
+
+    /**
+     * Si una clave secreta es la clave antigua de 8 caracteres (firma SHA2).
+     *
+     * @param mixed $secret_key
+     *
+     * @return bool
+     */
+    public static function is_sha2_secret_key($secret_key)
+    {
+        return strlen((string) $secret_key) === self::SHA2_SECRET_KEY_LENGTH;
+    }
+
+    /**
      * Código de idioma de Cecabank a partir del locale de WordPress.
      *
      * @return string
@@ -74,7 +96,7 @@ class Give_Cecabank_Shared
             $terminal    = give_get_option('cecabank_terminal');
         }
 
-        $cifrado = strlen((string) $secret_key) === 8 ? 'SHA2' : 'HMAC';
+        $cifrado = self::is_sha2_secret_key($secret_key) ? 'SHA2' : 'HMAC';
 
         return array(
             'Environment'    => $environment,
