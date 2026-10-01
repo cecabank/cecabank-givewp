@@ -33,10 +33,10 @@ class Give_Cecabank_Security_Notice
     const URL_SECURITY_BULLETIN = 'https://comercios.ceca.es/docs_constpv/seguridad/TPV_Virtual_Boletin_de_Seguridad_0525_001.pdf';
 
     /**
-     * URL del manual del plugin. Déjala vacía hasta que exista: mientras tanto
-     * "Manual plugin" se muestra como texto plano en vez de como enlace.
+     * URL del manual del plugin. Si se deja vacía, "Manual plugin" se muestra
+     * como texto plano en vez de como enlace.
      */
-    const URL_PLUGIN_MANUAL = '';
+    const URL_PLUGIN_MANUAL = 'https://comercios.ceca.es/resourcesPortal/descargables_portal/Manual_de_Usuario-GiveWP-Cecabank.pdf';
 
     /**
      * @var Give_Cecabank_Security_Notice

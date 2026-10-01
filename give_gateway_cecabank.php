@@ -5,7 +5,7 @@
  * Description: Plugin de GiveWP para conectar con la pasarela de Cecabank. Compatible con los formularios clásicos y con los formularios de bloques (Visual Form Builder).
  * Author: Cecabank, S.A.
  * Author URI: https://www.cecabank.es/
- * Version: 0.2.0
+ * Version: 0.2.1
  * Text Domain: givewp_cecabank
  * Domain Path: /i18n/languages/
  *
@@ -33,7 +33,7 @@ if (!defined('GIVE_CECABANK_PLUGIN_URL')) {
   define('GIVE_CECABANK_PLUGIN_URL', untrailingslashit(plugins_url('', GIVE_CECABANK_PLUGIN_FILE)));
 }
 if (!defined('GIVE_CECABANK_VERSION')) {
-  define('GIVE_CECABANK_VERSION', '0.2.0');
+  define('GIVE_CECABANK_VERSION', '0.2.1');
 }
 
 /**
@@ -42,7 +42,7 @@ if (!defined('GIVE_CECABANK_VERSION')) {
  * Provides an Cecabank GiveWP Payment Gateway.
  *
  * @class 		GiveWP_Gateway_Cecabank
- * @version		0.2.0
+ * @version		0.2.1
  * @author 		Cecabank, S.A.
  */
 
